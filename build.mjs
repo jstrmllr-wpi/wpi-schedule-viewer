@@ -7,11 +7,8 @@ try {
         encoding: "utf-8"
     })
 
-    fs.copyFileSync("src/imggen/pkg/imggen_bg.wasm", "src/server/imggen/imggen_bg.wasm")
-    fs.copyFileSync("src/imggen/pkg/imggen_bg.wasm.d.ts", "src/server/imggen/imggen_bg.wasm.d.ts")
-    fs.copyFileSync("src/imggen/pkg/imggen_bg.js", "src/server/imggen/imggen_bg.js")
-    fs.copyFileSync("src/imggen/pkg/imggen.d.ts", "src/server/imggen/imggen.d.ts")
-    fs.writeFileSync("src/server/imggen/imggen.js", fs.readFileSync("src/imggen/pkg/imggen.js", {encoding: "utf8"})
+    fs.rmSync("src/imggen/pkg/.gitignore");
+    fs.writeFileSync("src/imggen/pkg/imggen.js", fs.readFileSync("src/imggen/pkg/imggen.js", {encoding: "utf8"})
         .replace("const wasmUrl = new URL('imggen_bg.wasm', import.meta.url);", "")
         .replace("/* @ts-self-types=\"./imggen.d.ts\" */", "import wasmModule from './imggen_bg.wasm'")
         .replace("instantiateStreaming(fetch(wasmUrl)", "instantiate(wasmModule")

@@ -20,7 +20,7 @@
 		]
 	},
     "build": {
-		"watch_dir": "./src",
+		"watch_dir": ["./src/server", "./src/client", "./src/common", "./src/imggen/src" ],
 		"command": "node build.mjs"
 	}
 }

@@ -4,13 +4,11 @@ import busboy from "busboy";
 import { parseXLSX } from "./xlsxHandler.js";
 import { getUserByToken } from "./auth.js";
 import * as Types from "../shared/types.js";
-import * as imggen from "./imggen/imggen.js";
+import * as imggen from "../imggen/pkg/imggen.js";
 
 export function courseRoutes(app: express.Express) {
     app.get("/api/wasmtest", async (req, res) => {
-        res.status(200).json({
-            number: imggen.add(2, 2)
-        })
+        res.status(200).header("Content-Type", "image/png").send(imggen.do_imggen()).end();
     });
     
     app.get("/api/courses/:user", async (req, res) => {
