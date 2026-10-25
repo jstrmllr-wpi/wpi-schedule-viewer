@@ -34,3 +34,7 @@ nodemon.json
 
 # Cloudflare
 .wrangler
+
+# Rust builds
+src/imggen/target/**
+!src/server/imggen/**.js
