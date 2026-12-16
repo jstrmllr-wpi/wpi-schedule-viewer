@@ -50,6 +50,22 @@ export default {
       const res = await handleAsNodeRequest(3000, req);
       await mongoose.disconnect();
       return res;
+    } else if (req.url.includes("/user/")) {
+      const url = new URL(req.url);
+      const user = url.pathname.split("/")[2];
+
+      const page = await env.ASSETS.fetch(req);
+      const pageText = (await page.text()).replace("<meta", `
+    <meta name="og:url" content="${url.href}">
+    <meta name="og:image" content="${url.origin}/api/courses/${user}/image">
+    <meta`);
+      
+      return new Response(pageText, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html"
+        }
+      });
     } else {
       // This shouldn't ever happen because of how Workers handles static asset routing but just in case
       return env.ASSETS.fetch(req);

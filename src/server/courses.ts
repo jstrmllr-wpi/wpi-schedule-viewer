@@ -5,12 +5,9 @@ import { parseXLSX } from "./xlsxHandler.js";
 import { getUserByToken } from "./auth.js";
 import * as Types from "../shared/types.js";
 import * as imggen from "../imggen/pkg/imggen.js";
+import { filterCourseSections, getAcademicYearAndTerm } from "../shared/util.js";
 
 export function courseRoutes(app: express.Express) {
-    app.get("/api/wasmtest", async (req, res) => {
-        res.status(200).header("Content-Type", "image/png").send(imggen.do_imggen()).end();
-    });
-    
     app.get("/api/courses/:user", async (req, res) => {
         const user = await User.findById(req.params.user);
 
@@ -29,6 +26,28 @@ export function courseRoutes(app: express.Express) {
         const courseSections = await getCourseSections(user.courses);
 
         res.status(200).json(courseSections);
+    });
+
+    app.get("/api/courses/:user/image", async (req, res) => {
+        const user = await User.findById(req.params.user);
+
+        if (!user) {
+            res.status(404).json({
+                error: "User not found"
+            });
+            return;
+        }
+
+        if (!user.courses.length) {
+            res.status(200).header("Content-Type", "image/png").send(imggen.do_imggen("")).end();
+            return;
+        }
+
+        let courseSections = await getCourseSections(user.courses);
+        const { year, term } = getAcademicYearAndTerm();
+        courseSections = filterCourseSections(courseSections, year, term);
+
+        res.status(200).header("Content-Type", "image/png").send(imggen.do_imggen(JSON.stringify(courseSections))).end();
     });
 
     app.delete("/api/courses", async (req, res) => {

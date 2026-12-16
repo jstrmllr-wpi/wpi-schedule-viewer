@@ -1,4 +1,4 @@
 /* tslint:disable */
 /* eslint-disable */
 
-export function do_imggen(): Uint8Array;
+export function do_imggen(json: string): Uint8Array;

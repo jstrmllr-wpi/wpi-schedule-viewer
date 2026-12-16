@@ -6,56 +6,11 @@ import { Schedule } from "./Schedule.js";
 import { AuthForm } from "./AuthForm.js"
 import * as Types from "../shared/types.js";
 import { Header } from "./Header.js";
-import { filterCourseSections } from "../shared/util"
+import { filterCourseSections, getAcademicYearAndTerm } from "../shared/util"
 import { ShareDialog } from "./ShareDialog.jsx";
 import { TermSelect } from "./TermSelect.js"
 import { AcademicYearSelect } from "./AcademicYearSelect.jsx";
 import { ScheduleList } from "./ScheduleList.jsx";
-
-function getAcademicYearAndTerm(): { year: number, term: Types.Term } {
-    const date = new Date();
-    
-    switch (date.getMonth()) {
-        case 0: // January
-        case 1: // February
-            return { year: date.getFullYear() - 1, term: "C" }
-        case 2: // March
-            if (date.getDate() < 10) {
-                return { year: date.getFullYear() - 1, term: "C" }
-            } else {
-                return { year: date.getFullYear() - 1, term: "D" }
-            }
-        case 3: // April
-            return { year: date.getFullYear() - 1, term: "D" }
-        case 4: // May
-            if (date.getDate() < 15) {
-                return { year: date.getFullYear() - 1, term: "D" }
-            } else {
-                return { year: date.getFullYear() - 1, term: "E1" }
-            }
-        case 5: // June
-            return { year: date.getFullYear() - 1, term: "E1" }
-        case 6: // July
-            return { year: date.getFullYear() - 1, term: "E2" }
-        case 7: // August
-            if (date.getDate() < 15) {
-                return { year: date.getFullYear() - 1, term: "E2" }
-            } else {
-                return { year: date.getFullYear(), term: "A" }
-            }
-        case 8: // September
-            return { year: date.getFullYear(), term: "A" }
-        case 9: // October
-            if (date.getDate() < 15) {
-                return { year: date.getFullYear(), term: "A" }
-            } else {
-                return { year: date.getFullYear(), term: "B" }
-            }
-        case 10: // November
-        default: // December
-            return { year: date.getFullYear(), term: "B" }
-    }
-}
 
 function App() {
 
