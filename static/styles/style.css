@@ -150,7 +150,7 @@ main{
         margin-top: 0.5rem;
     }
     
-    > button:nth-child(n + 1), > select:nth-child(n + 1){
+    > button:nth-child(n + 2), > select:nth-child(n + 2){
         margin-left:0.5rem;
     }
 }
