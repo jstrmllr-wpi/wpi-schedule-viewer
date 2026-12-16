@@ -7,7 +7,7 @@ export async function fetchCourseData() {
     // Fetch data
     let url = 'https://courselistings.wpi.edu/assets/prod-data.json'
     const response = await fetch(url)
-    const data = await response.json()
+    const data = await response.json() as any;
     const yearcounts: { year: number, count: number }[] = []
 
     // Convert data to CourseSection objects
@@ -118,22 +118,17 @@ function createCourseSection(course: CourseListingsCourseSection, yearcounts: { 
             });
         }
 
-        let startDate = new Date(parts[3] ? parts[3].split(" - ")[0] : course.Course_Section_Start_Date);
-        startDate = new Date(startDate.toLocaleString("en-US", {timeZone: "America/New_York"}));
-        let endDate = new Date(parts[3] ? parts[3].split(" - ")[1] : course.Course_Section_End_Date);
-        endDate = new Date(endDate.toLocaleString("en-US", {timeZone: "America/New_York"}));
+        const startDate = parseDate(parts[3] ? parts[3].split(" - ")[0] : course.Course_Section_Start_Date);
+        const endDate = parseDate(parts[3] ? parts[3].split(" - ")[1] : course.Course_Section_End_Date);
 
         // Add each meeting day
         meetingDays.forEach(day => {
-            const startDateDay = new Date(startDate);
-            const endDateDay = new Date(endDate);
-
             meetingPatterns.push({
                 day: day,
                 startTime: timeToMinutesPastMidnight(parts[2].split(" - ")[0]),
                 endTime: timeToMinutesPastMidnight(parts[2].split(" - ")[1]),
-                startDate: startDateDay.getTime(),
-                endDate: endDateDay.getTime(),
+                startDate: startDate.epochMilliseconds,
+                endDate: endDate.epochMilliseconds,
                 location: parts[0].trim()
             })
         })
@@ -152,6 +147,15 @@ function createCourseSection(course: CourseListingsCourseSection, yearcounts: { 
         professors: course.Instructors.split('; ')
     });
     return courseObject
+}
+
+function parseDate(date: string): Temporal.ZonedDateTime {
+    try {
+        return Temporal.PlainDate.from(date).toZonedDateTime("America/New_York");
+    } catch {
+        const split = date.split("/").map(parseFloat);
+        return (new Temporal.PlainDate(split[2], split[0], split[1])).toZonedDateTime("America/New_York");
+    }
 }
 
 // Given a 12h time formatted as a string, e.g. "9:20 AM", returns the time as

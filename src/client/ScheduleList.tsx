@@ -26,7 +26,7 @@ export function ScheduleList (props: {
                     {section.meetings.map(meeting => <li>
                         {days[meeting.day]}s&nbsp;
                         {formatTime(meeting.startTime)}-{formatTime(meeting.endTime)}&nbsp;
-                        {new Date(meeting.startDate).toLocaleDateString()}-{new Date(meeting.endDate + 86400000).toLocaleDateString()}&nbsp;
+                        {new Date(meeting.startDate).toLocaleDateString()}-{new Date(meeting.endDate).toLocaleDateString()}&nbsp;
                         {meeting.location && "in " + meeting.location}
                     </li>)}
                 </ul>
