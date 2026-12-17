@@ -38,6 +38,17 @@ const termMappings: { [K in Term]: Term[] } = {
     G: ["S"]
 }
 
+export function isTerm(term: string): boolean {
+    return term in termMappings;
+}
+
+export function toTerm(term: string): Term {
+    if (!isTerm(term)) {
+        throw new Error("Invalid term");
+    }
+    return term as Term;
+}
+
 export function filterCourseSections(sections: CourseSection[], academicYear: number, term: Term): CourseSection[] {
     return sections.filter(section => {
         if (section.academicYearStart !== academicYear) {

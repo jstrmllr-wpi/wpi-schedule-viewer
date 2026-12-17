@@ -1,7 +1,6 @@
 import { render } from "preact"
 import { useEffect, useState } from "preact/hooks";
 import { exportScheduleImage } from "./exportScheduleImage.js"
-import { exportIcal } from "./exportIcal.js"
 import { Schedule } from "./Schedule.js";
 import { AuthForm } from "./AuthForm.js"
 import * as Types from "../shared/types.js";
@@ -170,7 +169,7 @@ function App() {
                         ? (user ?
                             <Schedule sections={filteredSections} />
                             : <>
-                                <p class='centered-text'>Log in to save your schedule.</p>
+                                <p class='centered-text'>Log in to save, share, and export your schedule.</p>
                                 <Schedule sections={filteredSections} />
                             </>)
                         : (sections.length > 0 ?
@@ -184,9 +183,7 @@ function App() {
                         <button onClick={async () => {
                             await exportScheduleImage(filteredSections);
                         }}>Export Image</button>
-                        <button onClick={() => {
-                            exportIcal(filteredSections);
-                        }}>Export for Calendar</button>
+                        {user && <a class="button" href={`/api/courses/${user}/calendar?year=${academicYear}&term=${term}`} download="schedule.ics">Export for Calendar</a>}
                         {user && <ShareDialog user={user} />}
                     </>}
                 </div>

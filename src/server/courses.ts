@@ -5,7 +5,8 @@ import { parseXLSX } from "./xlsxHandler.js";
 import { getUserByToken } from "./auth.js";
 import * as Types from "../shared/types.js";
 import * as imggen from "../imggen/pkg/imggen.js";
-import { filterCourseSections, getAcademicYearAndTerm } from "../shared/util.js";
+import { filterCourseSections, getAcademicYearAndTerm, isTerm, toTerm } from "../shared/util.js";
+import ical, { ICalEventRepeatingFreq } from "ical-generator";
 
 export function courseRoutes(app: express.Express) {
     app.get("/api/courses/:user", async (req, res) => {
@@ -44,10 +45,39 @@ export function courseRoutes(app: express.Express) {
         }
 
         let courseSections = await getCourseSections(user.courses);
-        const { year, term } = getAcademicYearAndTerm();
+        let { year, term } = getAcademicYearAndTerm();
+        if (typeof req.query.year === "string") {
+            year = parseFloat(req.query.year);
+        }
+        if (typeof req.query.term === "string" && isTerm(req.query.term)) {
+            term = toTerm(req.query.term);
+        }
         courseSections = filterCourseSections(courseSections, year, term);
 
         res.status(200).header("Content-Type", "image/png").send(imggen.do_imggen(JSON.stringify(courseSections))).end();
+    });
+
+    app.get("/api/courses/:user/calendar", async (req, res) => {
+        const user = await User.findById(req.params.user);
+
+        if (!user) {
+            res.status(404).json({
+                error: "User not found"
+            });
+            return;
+        }
+
+        let courseSections = await getCourseSections(user.courses);
+        let { year, term } = getAcademicYearAndTerm();
+        if (typeof req.query.year === "string") {
+            year = parseFloat(req.query.year);
+        }
+        if (typeof req.query.term === "string" && isTerm(req.query.term)) {
+            term = toTerm(req.query.term);
+        }
+        courseSections = filterCourseSections(courseSections, year, term);
+
+        res.status(200).header("Content-Type", "text/calendar").send(exportIcal(courseSections)).end();
     });
 
     app.delete("/api/courses", async (req, res) => {
@@ -118,6 +148,10 @@ export function courseRoutes(app: express.Express) {
 }
 
 export async function getCourseSections(courses: Types.CourseDBTuple[]): Promise<Types.CourseSection[]> {
+    if (courses.length === 0) {
+        return [];
+    }
+    
     return await CourseSection.find({
         $or: courses.map(course => {
             return {
@@ -127,4 +161,42 @@ export async function getCourseSections(courses: Types.CourseDBTuple[]): Promise
             }
         })
     })
+}
+
+export function exportIcal(sections: Types.CourseSection[]) {
+    const calendar = ical({
+        name: "WPI Schedule",
+        timezone: "America/New_York"
+    });
+
+    sections.forEach(section => {
+        section.meetings.forEach(meeting => {
+            const start = new Date(meeting.startDate);
+            start.setHours(Math.floor(meeting.startTime / 60), meeting.startTime % 60);
+            const end = new Date(meeting.startDate);
+            end.setHours(Math.floor(meeting.endTime / 60), meeting.endTime % 60);
+            while (start.getDay() !== (meeting.day + 8) % 7) {
+                start.setDate(start.getDate() + 1);
+            }
+            while (end.getDay() !== (meeting.day + 8) % 7) {
+                end.setDate(end.getDate() + 1);
+            }
+            const termEnd = new Date(meeting.endDate + 86400000);
+            end.setHours(Math.floor(meeting.endTime / 60), meeting.endTime % 60);
+
+            calendar.createEvent({
+                start: start,
+                end: end,
+                description: section.name + (section.professors.join("").length > 0 ? " with " + section.professors.join(", ") : ""),
+                summary: section.code + "-" + section.section + " " + section.type,
+                location: meeting.location,
+                repeating: {
+                    freq: ICalEventRepeatingFreq.WEEKLY,
+                    until: termEnd,
+                }
+            })
+        })
+    });
+
+    return calendar.toString();
 }

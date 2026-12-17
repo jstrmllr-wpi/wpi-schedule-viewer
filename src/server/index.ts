@@ -8,6 +8,7 @@ import { fetchCourseData } from "./fetchCourseData.js";
 import cookieSession from 'cookie-session';
 import { authRoutes } from "./auth.js";
 import { CourseDBStatus } from "./models.js";
+import { getAcademicYearAndTerm } from "../shared/util.js";
 
 const app: express.Express = express()
 
@@ -55,9 +56,10 @@ export default {
       const user = url.pathname.split("/")[2];
 
       const page = await env.ASSETS.fetch(req);
+      const { year, term } = getAcademicYearAndTerm();
       const pageText = (await page.text()).replace("<meta", `
     <meta name="og:url" content="${url.href}">
-    <meta name="og:image" content="${url.origin}/api/courses/${user}/image">
+    <meta name="og:image" content="${url.origin}/api/courses/${user}/image?year=${year}&term=${term}">
     <meta`);
       
       return new Response(pageText, {

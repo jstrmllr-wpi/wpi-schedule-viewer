@@ -29,7 +29,7 @@ h2{
 }
 
 /* INPUT */
-button, select, .file-input{
+button, select, .file-input, a.button {
     background-color:var(--wpi-red);
     border:none;
     display:block;
@@ -37,6 +37,7 @@ button, select, .file-input{
     padding:.8rem;
     max-width:fit-content;
     color:white;
+    text-decoration: none;
     
     &:hover{
         background-color:var(--dark-red);
@@ -145,12 +146,12 @@ main{
 .button-div{
     text-align: center;
 
-    button, select{
+    button, select, .button {
         display:inline;
         margin-top: 0.5rem;
     }
     
-    > button:nth-child(n + 2), > select:nth-child(n + 2){
+    > button:nth-child(n + 2), > select:nth-child(n + 2), > .button:nth-child(n + 2){
         margin-left:0.5rem;
     }
 }
