@@ -17,18 +17,19 @@ function App() {
     // To add another page, add its name to the Page enum and logic to the page
     // handling section below. To switch to the page, update useState to the
     // enum value
-    enum Page{Index, Login, SignUp, Shared}
+    enum Page { Index, Login, SignUp, Shared }
     const [page, setPage] = useState(Page.Index)
     const [term, setTerm] = useState<Types.Term>(getAcademicYearAndTerm().term);
-    const [user, setUser] = useState<string |null>(null);
+    const [user, setUser] = useState<string | null>(null);
     //seperate useState to show another person's schdule, so it can work regardless of login status
-    const [sharedUser, setSharedUser] = useState<string |null>(null);
+    const [sharedUser, setSharedUser] = useState<string | null>(null);
     const [academicYear, setAcademicYear] = useState(getAcademicYearAndTerm().year);
     const [years, setYears] = useState([academicYear])
     //sections cross all years and terms
     const [sections, setSections] = useState<Types.CourseSection[]>([]);
     const [filteredSections, setFilteredSections] = useState<Types.CourseSection[]>([]);
-    const [isCourses, setIsCourses] = useState(false)
+    const [isCourses, setIsCourses] = useState(false);
+    const [fullPageLoading, setFullPageLoading] = useState(false);
 
     // This function can be passed down to components and set as an onclick
     // function for buttons which go to the index page
@@ -47,59 +48,65 @@ function App() {
 
     // This function can be passed down to components and set as an onclick
     // function for buttons which go to the account creation page
-    function loadSignUp(): void{
+    function loadSignUp(): void {
         history.replaceState({}, "", "/");
         setPage(Page.SignUp)
     }
 
-    const setPageWithUrl =()=>{
+    const setPageWithUrl = () => {
         //produces the following array: [ "", "user", "6ac6e94ce0690abe701ae14a" ] or [""]
         const pathArray: string[] = window.location.pathname.split("/")
-        if(pathArray.length === 3 && pathArray[1] == 'user'){
+        if (pathArray.length === 3 && pathArray[1] == 'user') {
             setPage(Page.Shared)
             setSharedUser(pathArray[2])
         }
-        else{
+        else {
             setPage(Page.Index)
             setSharedUser(null)
         }
 
     }
     //use effect to parse the url
-    useEffect(()=>{
+    useEffect(() => {
         setPageWithUrl();
         window.addEventListener('popstate', setPageWithUrl)
         return () => window.removeEventListener("popstate", setPageWithUrl);
-    },[])
+    }, [])
 
     useEffect(() => {
-        const userToFetch =  sharedUser || user
+        const userToFetch = sharedUser || user
 
         if (userToFetch) {
+            setFullPageLoading(true);
             fetch("/api/courses/" + userToFetch).then(r => {
-            return r.json();
-        }).then((sections: Types.CourseSection[]) => {
-            setIsCourses(true)
-            //setSections(filterCourseSections(sections, academicYear, term))
-            sections.forEach(section => {
-                if (!years.includes(section.academicYearStart)) {
-                    setYears(years.concat([section.academicYearStart]).toSorted())
-                }
-            })
-            setSections(sections)
-        });
+                setFullPageLoading(false);
+                return r.json();
+            }).then((sections: Types.CourseSection[]) => {
+                setIsCourses(true)
+                //setSections(filterCourseSections(sections, academicYear, term))
+                sections.forEach(section => {
+                    if (!years.includes(section.academicYearStart)) {
+                        setYears(years.concat([section.academicYearStart]).toSorted())
+                    }
+                })
+                setSections(sections)
+            });
         }
     }, [user, sharedUser]);
 
-    useEffect(()=>{
+    useEffect(() => {
         setFilteredSections(filterCourseSections(sections, academicYear, term))
-    },[sections, academicYear, term])
+    }, [sections, academicYear, term])
 
     //check login status on page load
-    useEffect(() =>{
+    useEffect(() => {
+        setFullPageLoading(true);
         fetch('/api/status')
-        .then(res => res.json())
-        .then(json => setUser(json.user))
+            .then(res => res.json())
+            .then(json => {
+                setUser(json.user);
+                setFullPageLoading(false);
+            })
     }, [])
 
     // -------------------------------------------------------------------------
@@ -107,7 +114,7 @@ function App() {
     // This handles the logic for when to load pages and what to load
     // Most pages should have a <Header> and a <main> element
     // -------------------------------------------------------------------------
-    if(!user && page == Page.Login){
+    if (!user && page == Page.Login) {
         // Loads the login page only if the user is not logged in
         return <>
             <Header loggedIn={false} setUser={setUser} loadIndex={loadIndex} loadLogin={loadLogin} setAcademicYear={setAcademicYear} setSections={setSections} sections={sections} setIsCourses={setIsCourses} />
@@ -116,7 +123,7 @@ function App() {
             </main>
         </>
     }
-    else if(!user && page == Page.SignUp){
+    else if (!user && page == Page.SignUp) {
         // Loads the account creation page only if the user is not logged in
         return <>
             <Header loggedIn={false} setUser={setUser} loadIndex={loadIndex} loadLogin={loadLogin} setAcademicYear={setAcademicYear} setSections={setSections} sections={sections} setIsCourses={setIsCourses} />
@@ -125,7 +132,7 @@ function App() {
             </main>
         </>
     }
-    else if(page == Page.Shared){
+    else if (page == Page.Shared) {
         return <>
             <Header loggedIn={!!user} setUser={setUser} loadIndex={loadIndex} loadLogin={loadLogin} setAcademicYear={setAcademicYear} setSections={setSections} sections={sections} setIsCourses={setIsCourses} />
             <main>
@@ -142,14 +149,14 @@ function App() {
             </main>
         </>
     }
-    else{
+    else {
         // Otherwise loads the index page
-        if(page != Page.Index){
+        if (page != Page.Index) {
             setPage(Page.Index)
             history.pushState({}, "", "/")
             if (sharedUser) setSharedUser(null)
         }
-        
+
         return <>
             <Header loggedIn={!!user} setUser={setUser} loadIndex={loadIndex} loadLogin={loadLogin} setAcademicYear={setAcademicYear} setSections={setSections} sections={sections} setIsCourses={setIsCourses} />
             <main>
@@ -157,17 +164,17 @@ function App() {
                     <AcademicYearSelect setYear={setAcademicYear} years={years} year={academicYear} />
                     <TermSelect setTerm={setTerm} term={term} />
                 </div>}
-                
+
                 <div class="sidescroller">
                     {filteredSections.length > 0
-                        ? (user ? 
+                        ? (user ?
                             <Schedule sections={filteredSections} />
                             : <>
                                 <p class='centered-text'>Log in to save your schedule.</p>
-                                <Schedule sections={filteredSections}/>
+                                <Schedule sections={filteredSections} />
                             </>)
                         : (sections.length > 0 ?
-                            <p class="centered-text">Your schedule does not include any courses for this term. Try uploading a different schedule.</p> : 
+                            <p class="centered-text">Your schedule does not include any courses for this term. Try uploading a different schedule.</p> :
                             <p class='centered-text'>Upload your schedule to view or share it.</p>
                         )
                     }
@@ -180,12 +187,13 @@ function App() {
                         <button onClick={() => {
                             exportIcal(filteredSections);
                         }}>Export for Calendar</button>
-                        {user && <ShareDialog user={user}/>}
+                        {user && <ShareDialog user={user} />}
                     </>}
                 </div>
                 <ScheduleList sections={filteredSections} removeCourse={!!user && ((section: Types.CourseSection) => {
                     setSections(sections.filter(s => s.code !== section.code || s.section !== section.section || s.academicYearStart !== section.academicYearStart));
                 })} />
+                <div class="full-page-loading" hidden={!fullPageLoading} aria-busy="true"></div>
             </main>
         </>
     }

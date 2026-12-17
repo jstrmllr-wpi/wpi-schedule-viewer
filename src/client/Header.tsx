@@ -1,6 +1,7 @@
 import { useSignal } from "@preact/signals"
 import * as Types from "../shared/types";
 import { UploadDialog } from "./UploadDialog"
+import { useState } from "preact/hooks";
 
 export function Header(props: { 
     loggedIn: boolean,
@@ -13,15 +14,18 @@ export function Header(props: {
     loadLogin: () => void
 }) {
     const showUpload = useSignal<() => void>(() => {});
+    const [logoutLoading, setLogoutLoading] = useState(false);
         
     // Sends a logout request to the server
     const handleLogout = async(event : Event) =>{
+        setLogoutLoading(true);
         event.preventDefault()
         fetch( '/api/log-out', {
       		method:'POST',
       		headers: { 'Content-Type': 'application/json' }
     	}).then(response => response.json())
     		.then(json => {
+            setLogoutLoading(false);
       		props.setUser(null)
     	})	
         props.setSections([])
@@ -37,7 +41,7 @@ export function Header(props: {
             }}>Upload Schedule</button>
             {props.loggedIn
                 ? <><form onSubmit={handleLogout}>
-                        <button type='submit'>Log Out</button>
+                        <button type='submit' aria-busy={logoutLoading}>Log Out</button>
                     </form></>
                 : <button type='button' onClick={props.loadLogin}>Log In</button>
             }
